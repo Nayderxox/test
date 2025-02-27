@@ -1,0 +1,166 @@
+
+package uk.ac.rhul.example;
+
+import lejos.hardware.port.MotorPort;
+import lejos.hardware.motor.BaseRegulatedMotor;
+import lejos.hardware.motor.EV3LargeRegulatedMotor;
+
+import lejos.hardware.port.SensorPort;
+import lejos.robotics.SampleProvider;
+import lejos.hardware.sensor.SensorMode;
+
+import lejos.hardware.sensor.NXTSoundSensor;
+import lejos.hardware.sensor.EV3UltrasonicSensor;
+
+import lejos.robotics.subsumption.Arbitrator;
+
+
+public class Driver extends Thread {
+	public static void main (String[] args) {
+		Driver thread = new Driver();
+		thread.start();
+		
+		boolean takeControl;
+
+		BaseRegulatedMotor mLeft = new EV3LargeRegulatedMotor(MotorPort.A);
+		BaseRegulatedMotor mRight = new EV3LargeRegulatedMotor(MotorPort.B):
+		
+		EV3UltrasonicSensor us = new EV3UltrasonicSensor(SensorPort.S3);
+		SampleProvider distance = us.getDistanceMode();
+		
+		float[] dlevel = new float[1];
+
+		EV3ColorSensor colorSensor = new EV3ColorSensor(SensorPort.S1);
+		SampleProvider redMode = colorSensor.getRedMode();
+		float[] samples = new float[redMode.sampleSize()];
+		redMode.fetchSample(samples,0);
+		
+		float light = 0.0f;
+		light = samples[0];
+	
+
+		Behaviour[] behaviourList = new Behavior[];
+		Arbitrator ar = new Arbitrator(Behavior[] behaviourList);
+
+
+
+	}
+}
+class Trundle extends Thread implements Behaviour {
+	public void action () {
+		
+		BaseRegulatedMotor mLeft = new EV3LargeRegulatedMotor(MotorPort.A);
+		BaseRegulatedMotor mRight = new EV3LargeRegulatedMotor(MotorPort.B);
+
+		mLeft.setSpeed(720);
+		mRight.setSpeed(720);
+
+		mLeft.synchronizeWith(new BaseRegulatedMotor[] {mRight} );
+		mLeft.startSynchronization();
+		mLeft.forward();
+		mRight.forward();
+		mLeft.endSynchronization();
+	}
+
+	public void takeControl() {
+		return true;
+	
+	}
+
+class Backup extends Thread implements Behaviour{
+	public void action () {
+		EV3UltrasonicSensor us = new EV3UltrasonicSensor(SensorPort.S3);
+		SampleProvider distance = us.getDistanceMode();
+		
+		float[] dlevel = new float[1];
+		
+		if (dlevel[0] < 0.2) {
+		BaseRegulatedMotor mLeft = new EV3LargeRegulatedMotor(MotorPort.A);
+		BaseRegulatedMotor mRight = new EV3LargeRegulatedMotor(MotorPort.B);
+
+		mLeft.setSpeed(720);
+		mRight.setSpeed(720);
+
+		mLeft.synchronizeWith(new BaseRegulatedMotor[] {mRight} );
+		mLeft.startSynchronization();
+		mLeft.backward();
+		mRight.backward();
+		mLeft.endSynchronization();
+
+		}
+	}
+
+
+	public void takeControl() {
+		if (dlevel[0] < 0.2) {
+			return true;
+	}
+	}
+
+}
+
+class Dark extends Thread implements Behaviour {
+	public void main () {
+		EV3ColorSensor colorSensor = new EV3ColorSensor(SensorPort.S1);
+		SampleProvider redMode = colorSensor.getRedMode();
+		float[] samples = new float[redMode.sampleSize()];
+		redMode.fetchSample(samples,0);
+		
+		float light = 0.0f;
+		light = samples[0];
+		
+		if(light < 0.5f) {
+		BaseRegulatedMotor mLeft = new EV3LargeRegulatedMotor(MotorPort.A);
+		BaseRegulatedMotor mRight = new EV3LargeRegulatedMotor(MotorPort.B);
+
+		mLeft.setSpeed(360);
+		mRight.setSpeed(360);
+
+		mLeft.synchronizeWith(new BaseRegulatedMotor[] {mRight} );
+		mLeft.startSynchronization();
+		mLeft.backward();
+		mRight.backward();
+		mLeft.endSynchronization();
+		
+
+		}
+
+	}
+
+}
+
+class Light extends Thread implements Behaviour {
+	public void action () {
+		EV3ColorSensor colorSensor = new EV3ColorSensor(SensorPort.S1);
+		SampleProvider redMode = colorSensor.getRedMode();
+		float[] samples = new float[redMode.sampleSize()];
+		redMode.fetchSample(samples,0);
+		
+		float light = 0.0f;
+		light = samples[0];
+		
+		if(light < 0.5f) {
+		BaseRegulatedMotor mLeft = new EV3LargeRegulatedMotor(MotorPort.A);
+		BaseRegulatedMotor mRight = new EV3LargeRegulatedMotor(MotorPort.B);
+
+		mLeft.setSpeed(1440);
+		mRight.setSpeed(1440);
+
+		mLeft.synchronizeWith(new BaseRegulatedMotor[] {mRight} );
+		mLeft.startSynchronization();
+		mLeft.backward();
+		mRight.backward();
+		mLeft.endSynchronization();
+		
+
+		}
+
+	}
+
+}
+
+
+
+
+
+
